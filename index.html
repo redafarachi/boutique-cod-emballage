@@ -1042,8 +1042,22 @@ function checkDispo(){var p=window.__P;var b=document.getElementById('f_submit')
   var tag=document.getElementById('f_rupt');if(!ok){b.disabled=true;if(!tag){tag=document.createElement('div');tag.id='f_rupt';tag.className='rupt';b.parentNode.insertBefore(tag,b);}tag.textContent=L('نفذ من المخزون حالياً — راسلنا على WhatsApp','Rupture de stock pour le moment — écris-nous sur WhatsApp');}
   else{if(b.textContent.indexOf('⏳')<0)b.disabled=false;if(tag)tag.remove();}}
 
-document.getElementById('app').innerHTML='<div class="loading"><span></span></div>';
-loadCatalog().then(function(){route();});
+/* rendu immédiat : catalogue en cache (ou produits intégrés), puis mise à jour en arrière-plan */
+(function(){
+  var KEY='ce_cat_v1',cached=null;
+  try{cached=localStorage.getItem(KEY);if(cached){var c=buildCats(JSON.parse(cached));if(c){CATS=c;try{renderChrome();}catch(e){}}}}catch(e){}
+  route();
+  var _b=buildCats;
+  if(!SB)return;
+  SB.from('site_catalog').select('data').eq('id','main').maybeSingle().then(function(r){
+    var d=r&&!r.error&&r.data&&r.data.data;if(!d)return;var js=JSON.stringify(d);
+    try{localStorage.setItem(KEY,js);}catch(e){}
+    if(js===cached)return;
+    var c=_b(d);if(!c)return;CATS=c;try{renderChrome();}catch(e){}
+    var f=document.getElementById('f_name');var typing=f&&(f.value||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.form'));
+    if(!typing){var y=window.scrollY;route();window.scrollTo(0,y);}
+  },function(){});
+})();
 
 /* ===== accessibilité : alt, liens clavier, labels, lazy ===== */
 (function(){
