@@ -495,6 +495,15 @@ input,select,textarea,button{font-family:inherit}
 }
 [dir=ltr] .seeall .ico,[dir=ltr] .pbgo .ico{transform:scaleX(-1)}
 .bhead span b,.ptier .val{direction:ltr;unicode-bidi:isolate}
+@media(max-width:760px){
+  .wrap{padding-inline:20px}
+  .nav{padding:12px 20px}
+  .block .prods,.catrow{margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+}
+@media(max-width:360px){.wrap{padding-inline:16px}.nav{padding:10px 16px}.block .prods,.catrow{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}}
+.hsearch{box-sizing:border-box;min-width:0}
+@media(max-width:760px){.hsearch{flex:1 1 100%;width:100%;min-width:0}}
+html,body{overflow-x:clip}
 </style>
 </head>
 <body>
