@@ -504,6 +504,87 @@ input,select,textarea,button{font-family:inherit}
 .hsearch{box-sizing:border-box;min-width:0}
 @media(max-width:760px){.hsearch{flex:1 1 100%;width:100%;min-width:0}}
 html,body{overflow-x:clip}
+
+/* ===== Page machine thermique WDLINK ===== */
+.wd{padding-top:18px}
+.wd-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.wd-grid{grid-template-columns:1fr}}
+.wd-gal{position:sticky;top:90px}
+@media(max-width:900px){.wd-gal{position:static}}
+.wd-main{border-radius:22px;overflow:hidden;background:#EEF0F6;aspect-ratio:1;box-shadow:var(--shadow-lg);position:relative}
+.wd-main img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
+.wd-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.wd-thumbs button{border:2px solid transparent;border-radius:14px;overflow:hidden;padding:0;cursor:pointer;aspect-ratio:1;background:#EEF0F6;transition:border-color .2s,transform .2s}
+.wd-thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
+.wd-thumbs button.on{border-color:var(--ink)}
+.wd-thumbs button:hover{transform:translateY(-2px)}
+.wd-thumbs .vid{position:relative}
+.wd-thumbs .vid::after{content:"";position:absolute;inset:0;background:rgb(0 0 0/.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") center no-repeat}
+.wd-badge{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--gold-l);font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px}
+.wd h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:12px 0 10px;font-family:var(--f-head);font-weight:800}
+[dir=rtl] .wd h1{line-height:1.45}
+.wd-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.wd-price b{font-family:var(--f-head);font-size:clamp(34px,4.6vw,46px);font-weight:800;direction:ltr;unicode-bidi:isolate}
+.wd-chips{display:flex;gap:8px;flex-wrap:wrap}
+.wd-chips span{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px}
+.wd-chips .ico{color:var(--gold-d)}
+.wd-incl{margin:18px 0 4px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.wd-incl div{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.wd-incl div+div{border-top:1px solid var(--line)}
+.wd-incl img{width:58px;height:58px;border-radius:12px;object-fit:cover;flex-shrink:0}
+.wd-incl b{display:block;font-size:15.5px}
+.wd-incl small{color:var(--muted);font-weight:600}
+.wd-incl .q{margin-inline-start:auto;font-family:var(--f-head);font-weight:800;color:var(--gold-d)}
+/* express checkout */
+.xco{margin-top:18px;background:var(--panel);border:2px solid var(--ink);border-radius:22px;padding:18px;box-shadow:var(--shadow-lg);scroll-margin-top:90px}
+.xco h3{font-family:var(--f-head);font-size:20px;margin:0 0 2px}
+.xco .sub{color:var(--muted);font-size:13.5px;font-weight:600;margin-bottom:12px}
+.xco .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.xco .row2{grid-template-columns:1fr}}
+.xco input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 14px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.xco input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px rgb(232 200 106/.25)}
+.xco input.bad{border-color:#C23B2A;box-shadow:0 0 0 4px rgb(194 59 42/.12)}
+.xco .fld{margin-bottom:10px}
+.xco .lbl{display:block;font-size:13px;font-weight:800;margin:0 0 5px}
+.xco .qty{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px;background:var(--panel2);border-radius:14px;padding:8px 10px}
+.xco .qty .st{display:flex;align-items:center;gap:4px}
+.xco .qty button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:800;cursor:pointer;color:var(--ink)}
+.xco .qty output{min-width:34px;text-align:center;font-family:var(--f-head);font-weight:800;font-size:18px}
+.xco .tot{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#F7E7C2;border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.xco .tot b{font-family:var(--f-head);font-size:24px;color:var(--gold-l);direction:ltr;unicode-bidi:isolate}
+.xco .go{width:100%;border:0;border-radius:999px;background:var(--green);color:#063A1D;font-weight:900;font-size:18px;padding:17px;cursor:pointer;box-shadow:0 14px 28px -12px rgba(37,211,102,.85);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s}
+.xco .go:active{transform:scale(.98)}
+.xco .go[disabled]{opacity:.7;cursor:wait}
+.xco .safe{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.xco .safe span{display:inline-flex;align-items:center;gap:5px}
+.xco .err{color:#C23B2A;font-weight:700;font-size:13px;min-height:18px;margin-top:6px;text-align:center}
+.wd-why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px}
+@media(max-width:800px){.wd-why{grid-template-columns:1fr}}
+.wd-why .c{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.wd-why .n{width:46px;height:46px;border-radius:14px;background:var(--ink);color:var(--gold-l);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;margin-bottom:12px}
+.wd-why h3{font-family:var(--f-head);font-size:18px;margin:0 0 6px}
+.wd-why p{margin:0;color:var(--muted);font-weight:500}
+.wd-sec{margin-top:clamp(40px,6vw,72px)}
+.wd-sec>h2{font-family:var(--f-head);font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+.wd-video{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:28px;align-items:center}
+@media(max-width:800px){.wd-video{grid-template-columns:1fr}}
+.wd-video video{width:100%;border-radius:22px;background:#000;aspect-ratio:9/16;box-shadow:var(--shadow-lg)}
+.wd-wa{display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#063A1D;font-weight:900;border-radius:999px;padding:14px 22px;text-decoration:none;margin-top:14px}
+.wd-bar{display:none}
+@media(max-width:900px){.wd-bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:86;background:var(--ink);color:#F7E7C2;border-radius:999px;padding:8px 8px 8px 20px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 18px 36px -14px rgba(0,0,0,.6);transform:translateY(160%);transition:transform .45s var(--ease)}
+  [dir=rtl] .wd-bar{padding:8px 20px 8px 8px}
+  .wd-bar.show{transform:none}
+  .wd-bar b{color:var(--gold-l);font-family:var(--f-head);font-size:18px;direction:ltr;unicode-bidi:isolate}
+  .wd-bar button{background:var(--green);color:#063A1D;font-weight:900;border:0;border-radius:999px;padding:12px 18px;font-size:15px}}
+.wd-banner{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:linear-gradient(120deg,#1E2A5A,#3B4FB8);color:#fff;border-radius:24px;padding:14px 20px 14px 14px;text-decoration:none;box-shadow:var(--shadow-lg);transition:transform .3s var(--ease)}
+[dir=rtl] .wd-banner{padding:14px 14px 14px 20px}
+.wd-banner:hover{transform:translateY(-3px)}
+.wd-banner img{width:96px;height:96px;border-radius:16px;object-fit:cover}
+.wd-banner b{font-family:var(--f-head);font-size:clamp(17px,2vw,22px);display:block}
+.wd-banner small{opacity:.85;font-weight:600}
+.wd-banner .pr{font-family:var(--f-head);font-weight:800;font-size:22px;background:#fff;color:#1E2A5A;border-radius:999px;padding:8px 16px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+@media(max-width:560px){.wd-banner{grid-template-columns:auto 1fr}.wd-banner .pr{grid-column:1/-1;text-align:center}}
+@media(max-width:900px){.wd-main{aspect-ratio:5/4}.wd-thumbs{gap:8px}}
 </style>
 </head>
 <body>
@@ -685,9 +766,84 @@ var tid;function toast(m){var t=document.getElementById('toast');t.textContent=m
 
 /* ===== routing via hash ===== */
 function nav(h){location.hash=h; if(h===''){window.scrollTo(0,0);} route();}
+
+/* ===== Pack machine thermique WDLINK (lié au pack ERP) ===== */
+var WD={id:'mxnqfi2bnj3xl',price:800,name:'PACK MACHINE THERMIQUE WDLINK WD8230 + Rouleau 10x10 cm (500 étiquettes)',
+  imgs:['img/wd/wd_main.webp','img/wd/wd_pack.webp','img/wd/wd_box.webp','img/wd/wd_roll.webp'],video:'media/wd_video.mp4',poster:'img/wd/wd_poster.webp'};
+var WDQ=1;
+/* Suivi des conversions : mets ici ton ID Pixel Meta / TikTok (laisser vide = désactivé) */
+var PIXELS={meta:'',tiktok:''};
+(function(){try{if(PIXELS.meta&&!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',PIXELS.meta);fbq('track','PageView');}
+  if(PIXELS.tiktok&&!window.ttq){!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]={};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(PIXELS.tiktok);ttq.page();}(window,document,'ttq');}}catch(e){}})();
+function trackEv(ev,val,extra){try{if(window.fbq)fbq('track',ev,Object.assign({value:val||0,currency:'MAD',content_ids:[WD.id],content_type:'product'},extra||{}));}catch(e){}
+  try{if(window.ttq){var m={ViewContent:'ViewContent',InitiateCheckout:'InitiateCheckout',Purchase:'CompletePayment'};ttq.track(m[ev]||ev,{value:val||0,currency:'MAD',content_id:WD.id,content_type:'product'});}}catch(e){}
+  try{var k='ce_ev_'+ev;localStorage.setItem(k,String((parseInt(localStorage.getItem(k)||'0')||0)+1));}catch(e){}}
+function wdBanner(){var fr=LANG==='fr';return '<section class="block"><div class="wrap"><a class="wd-banner" href="#machine" onclick="nav(\'machine\');return false;"><img src="img/wd/wd_main_s.webp" alt="" width="96" height="96" loading="lazy"><span><b>'+L('ماكينة الطباعة الحرارية WDLINK + رولو 500 ملصقة','Machine thermique WDLINK + rouleau 500 étiquettes')+'</b><small>'+L('اطبع ملصقات الشحن ديالك بلا حبر · التوصيل مدفوع معانا','Imprimez vos étiquettes d’expédition sans encre · livraison incluse')+'</small></span><span class="pr">'+WD.price+' DH</span></a></div></section>';}
+function wdPick(i){var m=document.getElementById('wd_main');var bs=document.querySelectorAll('.wd-thumbs button');bs.forEach(function(b,j){b.classList.toggle('on',j===i);});
+  if(i===WD.imgs.length){var v=document.getElementById('wd_vid');if(v){v.scrollIntoView({behavior:'smooth',block:'center'});try{v.play();}catch(e){}}return;}
+  if(m){m.style.opacity=0;setTimeout(function(){m.src=WD.imgs[i];m.onload=function(){m.style.opacity=1;};},150);}}
+function wdQty(d){WDQ=Math.max(1,Math.min(10,WDQ+d));var o=document.getElementById('wd_q');if(o)o.textContent=WDQ;var t=document.getElementById('wd_tot');if(t)t.textContent=(WD.price*WDQ)+' DH';var bb=document.getElementById('wd_bar_p');if(bb)bb.textContent=(WD.price*WDQ)+' DH';var g=document.getElementById('wd_go_p');if(g)g.textContent=(WD.price*WDQ)+' DH';}
+var __wdIC=false;
+function renderMachine(){var fr=LANG==='fr';WDQ=1;__wdIC=false;
+  var h='<section class="wd"><div class="wrap"><div class="backbar"><button onclick="history.length>1?history.back():nav(\'\')">'+t('back')+'</button></div>';
+  h+='<div class="wd-grid"><div class="wd-gal"><div class="wd-main"><img id="wd_main" src="'+WD.imgs[0]+'" alt="'+L('ماكينة الطباعة الحرارية WDLINK WD8230','Imprimante thermique WDLINK WD8230')+'" width="1100" height="1100" fetchpriority="high"></div>'
+    +'<div class="wd-thumbs">'+WD.imgs.map(function(src,i){return '<button type="button" class="'+(i===0?'on':'')+'" onclick="wdPick('+i+')" aria-label="Photo '+(i+1)+'"><img src="'+src.replace('.webp','_s.webp')+'" alt="" loading="lazy"></button>';}).join('')
+    +'<button type="button" class="vid" onclick="wdPick('+WD.imgs.length+')" aria-label="Vidéo"><img src="'+WD.poster+'" alt="" loading="lazy"></button></div></div>';
+  h+='<div><span class="wd-badge">'+ico('box',16)+' '+L('باك كامل','Pack complet')+'</span>'
+    +'<h1>'+L('ماكينة الطباعة الحرارية <bdi>WDLINK WD8230</bdi> + رولو ملصقات <bdi>10×10 cm</bdi>','Machine thermique WDLINK WD8230 + rouleau d’étiquettes 10×10 cm')+'</h1>'
+    +'<div class="wd-price"><b>'+WD.price+' DH</b></div>'
+    +'<div class="wd-chips"><span>'+ico('truck',16)+L('التوصيل مدفوع معانا','Livraison incluse')+'</span><span>'+ico('cash',16)+L('الدفع عند الاستلام','Paiement à la livraison')+'</span></div>'
+    +'<div class="wd-incl"><div><img src="img/wd/wd_box_s.webp" alt="" loading="lazy"><span><b>'+L('ماكينة الطباعة الحرارية <bdi>WDLINK WD8230</bdi>','Machine thermique WDLINK WD8230')+'</b><small>'+L('طابعة ملصقات بلا حبر','Imprimante d’étiquettes, sans encre')+'</small></span><span class="q">×1</span></div>'
+    +'<div><img src="img/wd/wd_roll_s.webp" alt="" loading="lazy"><span><b>'+L('رولو ملصقات حرارية <bdi>10×10 cm</bdi>','Rouleau d’étiquettes thermiques 10×10 cm')+'</b><small>'+L('500 ملصقة','500 étiquettes')+'</small></span><span class="q">×1</span></div></div>';
+  // express checkout
+  h+='<div class="xco" id="xco"><h3>'+L('اطلب دابا في 30 ثانية','Commandez en 30 secondes')+'</h3><div class="sub">'+L('عمّر غير هاد المعلومات، و غادي نتاصلو بيك باش نأكدو','Remplissez ces informations, nous vous appelons pour confirmer')+'</div>'
+    +'<div class="fld"><label class="lbl" for="wd_name">'+t('name')+'</label><input id="wd_name" autocomplete="name" placeholder="'+t('ph_name')+'"></div>'
+    +'<div class="fld"><label class="lbl" for="wd_phone">'+t('phone')+'</label><input id="wd_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 XX XX XX XX" dir="ltr"></div>'
+    +'<div class="row2"><div class="fld"><label class="lbl" for="wd_city">'+t('city')+'</label><input id="wd_city" autocomplete="address-level2" placeholder="'+t('ph_city')+'"></div><div class="fld"><label class="lbl" for="wd_addr">'+L('العنوان (اختياري)','Adresse (facultatif)')+'</label><input id="wd_addr" autocomplete="street-address" placeholder="'+L('الحي، الزنقة…','Quartier, rue…')+'"></div></div>'
+    +'<div class="qty"><span style="font-weight:800">'+L('الكمية','Quantité')+'</span><span class="st"><button type="button" onclick="wdQty(-1)" aria-label="−">−</button><output id="wd_q">1</output><button type="button" onclick="wdQty(1)" aria-label="+">+</button></span></div>'
+    +'<div class="tot"><span style="font-weight:700">'+L('المجموع · التوصيل مدفوع معانا','Total · livraison incluse')+'</span><b id="wd_tot">'+WD.price+' DH</b></div>'
+    +'<button class="go" id="wd_go" onclick="submitMachine()">'+L('أكّد الطلبية','Confirmer la commande')+' · <span id="wd_go_p" dir="ltr">'+WD.price+' DH</span></button>'
+    +'<div class="err" id="wd_err" role="alert"></div>'
+    +'<div class="safe"><span>'+ico('cash',15)+L('كتخلّص ملي توصلك','Vous payez à la réception')+'</span><span>'+ico('phone',15)+L('كنأكدو معاك فالتيليفون','Confirmation par téléphone')+'</span></div></div>';
+  h+='</div></div>';
+  // pourquoi
+  h+='<div class="wd-sec"><h2>'+L('علاش الماكينة الحرارية؟','Pourquoi une machine thermique ?')+'</h2><div class="wd-why">'
+    +'<div class="c"><div class="n">01</div><h3>'+L('ربح الوقت','Gain de temps')+'</h3><p>'+L('ماكاينش الكتابة باليد على كل كوليا: كتطبع الملصقة، كتلصقها، و الكوليا واجدة.','Fini les étiquettes écrites à la main : vous imprimez, vous collez, le colis est prêt.')+'</p></div>'
+    +'<div class="c"><div class="n">02</div><h3>'+L('ربح الفلوس','Économies')+'</h3><p>'+L('الطباعة الحرارية ما كتحتاجش الحبر و لا الكارتوش: غير الرولو ديال الملصقات.','L’impression thermique n’utilise ni encre ni cartouche : seulement le rouleau d’étiquettes.')+'</p></div>'
+    +'<div class="c"><div class="n">03</div><h3>'+L('نقص المصاريف','Moins de frais')+'</h3><p>'+L('اشترك فالقناة ديال <bdi>COD EMBALLAGE</bdi> على واتساب باش تبقى على علم بالعروض ديالنا.','Abonnez-vous à la chaîne WhatsApp COD EMBALLAGE pour suivre nos offres.')+'</p></div></div></div>';
+  // vidéo
+  h+='<div class="wd-sec wd-video"><video id="wd_vid" src="'+WD.video+'" poster="'+WD.poster+'" controls playsinline preload="none"></video><div><h2>'+L('شوف الباك فالفيديو','Le pack en vidéo')+'</h2><p style="color:var(--muted);font-weight:600;max-width:46ch">'+L('الماكينة <bdi>WDLINK WD8230</bdi> و الرولو <bdi>10×10 cm</bdi> ديال 500 ملصقة، و 3 ديال الحوايج اللي كتربح معاها.','La machine WDLINK WD8230 et le rouleau 10×10 cm de 500 étiquettes, avec les 3 points que vous y gagnez.')+'</p>'
+    +'<button class="go" style="max-width:340px;margin-top:16px;border:0;border-radius:999px;background:var(--ink);color:#F7E7C2;font-weight:900;font-size:16px;padding:15px 22px;cursor:pointer" onclick="document.getElementById(\'xco\').scrollIntoView({behavior:\'smooth\'})">'+L('اطلب الباك','Commander le pack')+' · '+WD.price+' DH</button></div></div>';
+  // FAQ
+  var Q=[[L('كيفاش نخلّص؟','Comment je paie ?'),L('كتخلّص كاش ملي كتوصلك الطلبية. ماكاين حتى دفع مسبق.','En espèces à la réception. Aucun paiement à l’avance.')],
+    [L('واش التوصيل داخل فالثمن؟','La livraison est-elle comprise ?'),L('إيه، الثمن <bdi>800 DH</bdi> فيه التوصيل.','Oui, le prix de 800 DH comprend la livraison.')],
+    [L('شنو كاين فالباك؟','Que contient le pack ?'),L('ماكينة الطباعة الحرارية <bdi>WDLINK WD8230</bdi> و رولو ملصقات حرارية <bdi>10×10 cm</bdi> فيه 500 ملصقة.','La machine thermique WDLINK WD8230 et un rouleau d’étiquettes thermiques 10×10 cm de 500 étiquettes.')],
+    [L('عندي سؤال آخر','J’ai une autre question'),L('كتب لينا فواتساب و نجاوبوك.','Écrivez-nous sur WhatsApp, nous vous répondons.')]];
+  h+='<div class="wd-sec faq" style="padding:0"><h2>'+L('أسئلة متكررة','Questions fréquentes')+'</h2><div class="qa" style="margin:0;max-width:none">'+Q.map(function(q,i){return '<details'+(i===0?' open':'')+'><summary>'+q[0]+'<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="ans">'+q[1]+'</div></details>';}).join('')+'</div>'
+    +'<a class="wd-wa" href="https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(L('السلام، عندي سؤال على باك الماكينة الحرارية WDLINK','Bonjour, j’ai une question sur le pack machine thermique WDLINK'))+'" target="_blank" rel="noopener">'+L('سولنا فواتساب','Écrivez-nous sur WhatsApp')+'</a></div>';
+  h+='</div></section><div class="wd-bar" id="wd_bar"><span><b id="wd_bar_p">'+WD.price+' DH</b></span><button onclick="document.getElementById(\'xco\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">'+L('اطلب دابا','Commander')+'</button></div>';
+  document.getElementById('app').innerHTML=h;window.scrollTo(0,0);
+  ['wd_name','wd_phone','wd_city','wd_addr'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('focus',function(){if(!__wdIC){__wdIC=true;trackEv('InitiateCheckout',WD.price*WDQ);}},{once:false});});
+  trackEv('ViewContent',WD.price);
+}
+function wdBarSync(){var b=document.getElementById('wd_bar');var x=document.getElementById('xco');if(!b||!x)return;var r=x.getBoundingClientRect();b.classList.toggle('show',window.scrollY>300&&(r.top>window.innerHeight||r.bottom<0));}
+window.addEventListener('scroll',wdBarSync,{passive:true});
+async function submitMachine(){var g=function(id){return (document.getElementById(id)||{}).value||'';};
+  var name=g('wd_name').trim(),phone=g('wd_phone').trim(),city=g('wd_city').trim(),addr=g('wd_addr').trim();
+  var err=document.getElementById('wd_err');var bad=[];var digits=phone.replace(/\D/g,'');
+  if(!name)bad.push('wd_name');if(digits.length<9)bad.push('wd_phone');if(!city)bad.push('wd_city');
+  ['wd_name','wd_phone','wd_city','wd_addr'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle('bad',bad.indexOf(id)>=0);});
+  if(bad.length){err.textContent=bad.indexOf('wd_phone')>=0&&bad.length===1?L('رقم الهاتف ماشي صحيح','Numéro de téléphone invalide'):t('err_fields');var f=document.getElementById(bad[0]);if(f)f.focus();return;}
+  err.textContent='';var btn=document.getElementById('wd_go');btn.disabled=true;btn.textContent=t('sending');
+  var total=WD.price*WDQ;
+  var ok=await insertOrder({product:WD.name,product_id:WD.id,qty:WDQ,unit_price:WD.price,total:total,client_name:name,phone:phone,city:city,address:addr||city,status:'new'});
+  if(ok){trackEv('Purchase',total,{num_items:WDQ});renderOK({dim:L('باك الماكينة الحرارية WDLINK','Pack machine thermique WDLINK')},WDQ,total,name);}
+  else{var msg=encodeURIComponent(L('طلبية: باك الماكينة الحرارية WDLINK','Commande : Pack machine thermique WDLINK')+' ×'+WDQ+' — '+total+' DH\n'+L('الاسم: ','Nom : ')+name+'\n'+L('الهاتف: ','Téléphone : ')+phone+'\n'+L('المدينة: ','Ville : ')+city+(addr?'\n'+L('العنوان: ','Adresse : ')+addr:''));window.open('https://wa.me/'+WHATSAPP+'?text='+msg,'_blank');btn.disabled=false;btn.innerHTML=L('أكّد الطلبية','Confirmer la commande')+' · <span id="wd_go_p" dir="ltr">'+total+' DH</span>';}
+}
 function route(){
   var h=location.hash.replace(/^#/,'');
   if(h==='thankyou'){ renderThankYou(); }
+  else if(h==='machine'){ renderMachine(); }
   else if(h.indexOf('p/')===0){ renderProduct(h.slice(2)); }
   else if(h.indexOf('cat/')===0){ renderCat(h.slice(4)); }
   else if(h.indexOf('q/')===0){ renderSearch(decodeURIComponent(h.slice(2))); }
@@ -747,7 +903,7 @@ function contactSection(){return '<section id="contact" class="contact"><div cla
 function renderHome(){
   var app=document.getElementById('app');
   var live=CATS.filter(function(c){return !c.soon;});
-  var html=heroSection()+marqueeSection();
+  var html=heroSection()+marqueeSection()+wdBanner();
   // rangée d'icônes catégories
   html+='<section id="cats" class="catrow-sec"><div class="wrap"><div class="shead"><h2>'+t('cats_t')+'</h2></div><div class="catrow">'+
     live.map(function(c){var im=catImg(c);return '<a class="cround" href="#cat/'+c.id+'" onclick="nav(\'cat/'+c.id+'\');return false;"><span class="cimg">'+(im?'<img src="'+im+'" alt="" loading="lazy" width="52" height="52">':ico(c.kind==='pack'?'gift':'box',34))+'</span><b>'+catName(c)+'</b></a>';}).join('')+
