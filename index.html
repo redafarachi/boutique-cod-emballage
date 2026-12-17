@@ -585,6 +585,33 @@ html,body{overflow-x:clip}
 .wd-banner .pr{font-family:var(--f-head);font-weight:800;font-size:22px;background:#fff;color:#1E2A5A;border-radius:999px;padding:8px 16px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 @media(max-width:560px){.wd-banner{grid-template-columns:auto 1fr}.wd-banner .pr{grid-column:1/-1;text-align:center}}
 @media(max-width:900px){.wd-main{aspect-ratio:5/4}.wd-thumbs{gap:8px}}
+
+/* ===== Popup d'accueil : langue + téléphone ===== */
+.wp-ov{position:fixed;inset:0;z-index:500;background:rgb(20 14 8/.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
+.wp-ov.on{opacity:1}
+.wp{width:100%;max-width:420px;background:var(--panel);border-radius:26px;padding:26px 22px 20px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);transform:translateY(18px) scale(.98);transition:transform .45s var(--ease);text-align:center;position:relative}
+.wp-ov.on .wp{transform:none}
+@media(max-width:560px){.wp-ov{align-items:flex-end;padding:0}.wp{max-width:none;border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+.wp .lg{width:96px;height:auto;margin:0 auto 12px;display:block;background:var(--ink);border-radius:14px;padding:8px 10px}
+.wp h2{font-family:var(--f-head);font-size:22px;margin:0 0 6px;line-height:1.35}
+.wp p{color:var(--muted);font-weight:600;margin:0 0 16px;font-size:14.5px}
+.wp .langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wp .langs button{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px 10px;font:inherit;font-weight:800;font-size:18px;color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
+.wp .langs button:hover{border-color:var(--ink);transform:translateY(-2px)}
+.wp .langs small{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
+.wp .ph{display:flex;align-items:center;border:2px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;direction:ltr;transition:border-color .2s,box-shadow .2s}
+.wp .ph:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgb(232 200 106/.25)}
+.wp .ph.bad{border-color:#C23B2A}
+.wp .ph span{padding:0 4px 0 14px;font-weight:800;color:var(--muted)}
+.wp .ph input{flex:1;border:0;outline:0;padding:15px 12px 15px 4px;font:inherit;font-size:18px;font-weight:700;background:transparent;color:var(--ink);min-width:0;letter-spacing:.02em}
+.wp .go{width:100%;margin-top:12px;border:0;border-radius:999px;background:var(--green);color:#063A1D;font-weight:900;font-size:17px;padding:15px;cursor:pointer;box-shadow:0 12px 24px -12px rgba(37,211,102,.8)}
+.wp .go[disabled]{opacity:.7}
+.wp .er{color:#C23B2A;font-weight:700;font-size:13px;min-height:18px;margin-top:6px}
+.wp .cs{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px;line-height:1.5}
+.wp .sk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:8px;cursor:pointer;padding:6px}
+.wp .steps{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.wp .steps i{width:22px;height:5px;border-radius:5px;background:var(--line)}
+.wp .steps i.on{background:var(--ink)}
 </style>
 </head>
 <body>
@@ -1301,6 +1328,47 @@ function checkDispo(){var p=window.__P;var b=document.getElementById('f_submit')
   try{new MutationObserver(function(){enhance();syncBar();}).observe(app,{childList:true,subtree:true,characterData:true});}catch(e){}
   enhance();syncBar();
 })();
+
+/* ===== Popup d'accueil : langue puis téléphone → ERP « Visiteurs site » ===== */
+(function(){
+  var K='ce_visitor',now=Date.now();
+  function get(){try{return JSON.parse(localStorage.getItem(K)||'null');}catch(e){return null;}}
+  var st=get();
+  /* numéro pas encore enregistré (table pas prête / hors ligne) : on réessaie à la visite suivante */
+  if(st&&st.phone&&st.sent===false&&st.row){setTimeout(function(){try{if(SB)SB.from('site_visitors').insert(st.row).then(function(r){if(r&&!r.error){st.sent=true;delete st.row;try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}});}catch(e){}},2500);}
+  if(st&&(st.phone||(st.skip&&now-st.skip<7*864e5)))return;
+  if(/thankyou/.test(location.hash))return;
+  var hadLang=false;try{hadLang=!!localStorage.getItem('ce_lang');}catch(e){}
+  var ov=null;
+  function close(){if(!ov)return;ov.classList.remove('on');var o=ov;ov=null;setTimeout(function(){o.remove();},300);document.documentElement.style.overflow='';}
+  function utm(){try{var q=new URLSearchParams(location.search);var a=['utm_source','utm_medium','utm_campaign'].map(function(k){return q.get(k);}).filter(Boolean);if(q.get('fbclid'))a.push('facebook');if(q.get('ttclid'))a.push('tiktok');if(q.get('gclid'))a.push('google');return a.join(' / ').slice(0,200);}catch(e){return '';}}
+  function stepLang(){ov.querySelector('.wp').innerHTML='<img class="lg" src="img/logo.webp" alt="COD Emballage" width="96" height="52"><div class="steps"><i class="on"></i><i></i></div><h2>اختار اللغة<br>Choisissez la langue</h2><p>COD EMBALLAGE</p><div class="langs"><button type="button" data-l="ar" lang="ar">العربية<small>Arabe</small></button><button type="button" data-l="fr" lang="fr">Français<small>الفرنسية</small></button></div>';
+    ov.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){var l=b.getAttribute('data-l');if(l!==LANG)setLang(l);else{try{localStorage.setItem('ce_lang',l);}catch(e){}}stepPhone();};});}
+  function stepPhone(){var w=ov.querySelector('.wp');w.setAttribute('dir',LANG==='ar'?'rtl':'ltr');
+    w.innerHTML='<img class="lg" src="img/logo.webp" alt="COD Emballage" width="96" height="52"><div class="steps"><i class="on"></i><i class="on"></i></div><h2>'+L('مرحبا بيك فـ COD EMBALLAGE','Bienvenue chez COD EMBALLAGE')+'</h2><p>'+L('خلّي رقمك باش نتواصلو معاك بالأثمنة و العروض على واتساب','Laissez votre numéro pour recevoir nos prix et nos offres sur WhatsApp')+'</p>'
+      +'<div class="ph" id="wp_box"><span>+212</span><input id="wp_ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 XX XX XX XX" aria-label="'+L('رقم الهاتف','Numéro de téléphone')+'"></div><div class="er" id="wp_er" role="alert"></div>'
+      +'<button class="go" id="wp_go" type="button">'+L('دخول للموقع','Accéder au site')+'</button>'
+      +'<div class="cs">'+L('ملي كتصيفط رقمك، كتوافق باش تتاصل بيك COD EMBALLAGE فالتيليفون ولا واتساب.','En envoyant votre numéro, vous acceptez d’être contacté par COD EMBALLAGE par téléphone ou WhatsApp.')+'</div>'
+      +'<button class="sk" type="button" id="wp_sk">'+L('دخول بلا رقم','Continuer sans numéro')+'</button>';
+    var inp=document.getElementById('wp_ph');setTimeout(function(){try{inp.focus();}catch(e){}},350);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+    document.getElementById('wp_go').onclick=send;
+    document.getElementById('wp_sk').onclick=function(){try{localStorage.setItem(K,JSON.stringify({skip:Date.now()}));}catch(e){}close();};}
+  async function send(){var inp=document.getElementById('wp_ph');var d=String(inp.value||'').replace(/\D/g,'');if(d.indexOf('212')===0)d=d.slice(3);if(d.indexOf('00212')===0)d=d.slice(5);if(d.charAt(0)==='0')d=d.slice(1);
+    var box=document.getElementById('wp_box'),er=document.getElementById('wp_er');
+    if(!/^[5-7]\d{8}$/.test(d)){box.classList.add('bad');er.textContent=L('دخّل رقم مغربي صحيح (مثلا 6 12 34 56 78)','Entrez un numéro marocain valide (ex. 6 12 34 56 78)');inp.focus();return;}
+    box.classList.remove('bad');er.textContent='';var btn=document.getElementById('wp_go');btn.disabled=true;btn.textContent=t('sending');
+    var phone='0'+d;var row={phone:phone,lang:LANG,page:(location.hash||'#').slice(0,120),referrer:(document.referrer||'').slice(0,300),utm:utm(),device:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'Mobile':'Ordinateur'};
+    var ok=false;try{if(SB){var r=await SB.from('site_visitors').insert(row);ok=!r.error;}}catch(e){}
+    try{localStorage.setItem(K,JSON.stringify(ok?{phone:phone,at:Date.now(),sent:true}:{phone:phone,at:Date.now(),sent:false,row:row}));localStorage.setItem('ce_phone',phone);}catch(e){}
+    try{if(typeof trackEv==='function')trackEv('Lead',0);}catch(e){}
+    prefillPhone();close();}
+  function open(){if(ov)return;ov=document.createElement('div');ov.className='wp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.innerHTML='<div class="wp"></div>';document.body.appendChild(ov);document.documentElement.style.overflow='hidden';
+    if(hadLang)stepPhone();else stepLang();requestAnimationFrame(function(){requestAnimationFrame(function(){ov&&ov.classList.add('on');});});}
+  setTimeout(open,700);
+})();
+function prefillPhone(){var p='';try{p=localStorage.getItem('ce_phone')||'';}catch(e){}if(!p)return;['f_phone','wd_phone'].forEach(function(id){var e=document.getElementById(id);if(e&&!e.value)e.value=p;});}
+try{new MutationObserver(function(){prefillPhone();}).observe(document.getElementById('app'),{childList:true});}catch(e){}
 </script>
 </body>
 </html>
