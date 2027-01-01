@@ -678,6 +678,32 @@ var SB=null; try{ SB=(function(url,key){var H={apikey:key,'Content-Type':'applic
   };}
   return {from:from};})(SB_URL,SB_KEY); }catch(e){}
 
+/* ===== Statistiques anonymes du site (table site_events) ===== */
+var STX=(function(){var bot=!!navigator.webdriver||/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent||'');
+  function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+  var vid='',sid='',nv=false,src='direct';
+  try{vid=localStorage.getItem('ce_vid')||'';if(!vid){vid=rid();nv=true;localStorage.setItem('ce_vid',vid);}}catch(e){vid=rid();nv=true;}
+  try{sid=sessionStorage.getItem('ce_sid')||'';}catch(e){}
+  var fresh=!sid;if(fresh){sid=rid();try{sessionStorage.setItem('ce_sid',sid);}catch(e){}}
+  try{if(fresh){var qs=new URLSearchParams(location.search);var u=qs.get('utm_source')||(qs.get('fbclid')?'facebook':'')||(qs.get('ttclid')?'tiktok':'')||(qs.get('gclid')?'google':'');
+      if(!u&&document.referrer){var rh=document.referrer.replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'').replace(/^(l|m|lm)\./,'');if(rh&&rh.indexOf('codemballage')<0)u=rh;}
+      src=(u||'direct').toLowerCase().slice(0,60);sessionStorage.setItem('ce_src',src);sessionStorage.setItem('ce_nv',nv?'1':'0');}
+    else{src=sessionStorage.getItem('ce_src')||'direct';nv=sessionStorage.getItem('ce_nv')==='1';}}catch(e){}
+  var dev=/iPad|Tablet/i.test(navigator.userAgent)?'tablette':(/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'ordinateur');
+  var once={};
+  function send(ev,x){if(bot||!SB_URL||!SB_KEY)return;x=x||{};var row={vid:vid,sid:sid,ev:ev,page:(x.page!=null?x.page:(location.hash.replace(/^#/,'')||'home')).slice(0,190),label:x.label?String(x.label).slice(0,190):null,product_id:x.product_id!=null?String(x.product_id).slice(0,60):null,value:(x.value!=null&&isFinite(x.value))?Number(x.value):null,src:src,device:dev,lang:(typeof LANG!=='undefined'?LANG:null),new_v:nv};
+    var H={apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'};if(SB_KEY.indexOf('sb_')!==0)H.Authorization='Bearer '+SB_KEY;
+    try{fetch(SB_URL+'/rest/v1/site_events',{method:'POST',headers:H,body:JSON.stringify(row),keepalive:true}).catch(function(){});}catch(e){}}
+  function one(k,ev,x){if(once[k])return;once[k]=1;send(ev,x);}
+  var started=false;
+  var lastPg='',lastT=0;
+  function pv(){var pg=location.hash.replace(/^#/,'')||'home';if(pg==='thankyou')return;var nw=Date.now();if(pg===lastPg&&nw-lastT<2000)return;lastPg=pg;lastT=nw;if(!started){started=true;if(fresh)send('visit',{page:pg});}
+    setTimeout(function(){var t='';try{var e=document.querySelector('#app h1, #app h2');t=e?e.innerText.trim():'';}catch(_){}send('pv',{page:pg,label:t});},350);}
+  document.addEventListener('focusin',function(e){var id=(e.target&&e.target.id)||'';if(/^(f|wd)_(name|phone)$/.test(id)){var pg=location.hash.replace(/^#/,'')||'home';one('co:'+pg,'checkout',{page:pg});}},true);
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href')||'';if(/wa\.me|whatsapp/i.test(h))send('wa');else if(/^tel:/i.test(h))send('call');},true);
+  var wo=window.open;window.open=function(u){try{if(/wa\.me|whatsapp/i.test(String(u||'')))send('wa');}catch(e){}return wo.apply(window,arguments);};
+  return {send:send,pv:pv};})();
+
 /* ===== i18n ===== */
 var LANG = (function(){try{return localStorage.getItem('ce_lang')||'ar';}catch(e){return 'ar';}})();
 var T = {
@@ -809,7 +835,8 @@ function unitPrice(p,qty){return qty>=(p.threshold||100)?p.pGros:p.pDetail;}
 function ptitle(p){return L(p.title_ar||p.title,p.title);}
 function pdesc(p){return L(p.desc_ar||p.desc||'',p.desc||'');}
 function findP(id){for(var i=0;i<CATS.length;i++){var p=CATS[i].products.filter(function(x){return x.id===id;})[0];if(p)return p;}return null;}
-async function insertOrder(o){if(!SB)return false;try{var r=await SB.from('orders').insert(o);if(!r.error)return true;if(o.product_id!=null){var o2=Object.assign({},o);delete o2.product_id;r=await SB.from('orders').insert(o2);if(!r.error)return true;}console.error(r.error);}catch(e){console.error(e);}return false;}
+async function insertOrder(o){var __ok=await insertOrder0(o);if(__ok){try{STX.send('order',{value:o.total,product_id:o.product_id,label:o.product});}catch(e){}}return __ok;}
+async function insertOrder0(o){if(!SB)return false;try{var r=await SB.from('orders').insert(o);if(!r.error)return true;if(o.product_id!=null){var o2=Object.assign({},o);delete o2.product_id;r=await SB.from('orders').insert(o2);if(!r.error)return true;}console.error(r.error);}catch(e){console.error(e);}return false;}
 var tid;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tid);tid=setTimeout(function(){t.classList.remove('on');},1800);}
 
 /* ===== routing via hash ===== */
@@ -889,7 +916,7 @@ async function submitMachine(){var g=function(id){return (document.getElementByI
   else{var msg=encodeURIComponent(L('طلبية: باك الماكينة الحرارية WDLINK','Commande : Pack machine thermique WDLINK')+' ×'+WDQ+' — '+total+' DH\n'+L('الاسم: ','Nom : ')+name+'\n'+L('الهاتف: ','Téléphone : ')+phone+'\n'+L('المدينة: ','Ville : ')+city+(addr?'\n'+L('العنوان: ','Adresse : ')+addr:''));window.open('https://wa.me/'+WHATSAPP+'?text='+msg,'_blank');btn.disabled=false;btn.innerHTML=L('أكّد الطلبية','Confirmer la commande')+' · <span id="wd_go_p" dir="ltr">'+total+' DH</span>';}
 }
 function route(){
-  var h=location.hash.replace(/^#/,'');
+  var h=location.hash.replace(/^#/,'');try{STX.pv();}catch(e){}
   if(h==='thankyou'){ renderThankYou(); }
   else if(h==='machine'){ renderMachine(); }
   else if(h.indexOf('p/')===0){ renderProduct(h.slice(2)); }
@@ -1136,6 +1163,7 @@ async function submitPack(){
   var btn=document.getElementById('f_submit');btn.disabled=true;btn.textContent=t('sending');
   var ok=false;
   if(SB){try{var res=await SB.from('orders').insert({product:'Pack Lancement Parfums ['+choix+']',qty:1,unit_price:119,total:119,client_name:name,phone:phone,city:city,address:addr,status:'new'});if(!res.error)ok=true;else console.error(res.error);}catch(e){console.error(e);}}
+  if(ok){try{STX.send('order',{value:119,label:'Pack Lancement Parfums'});}catch(e){}}
   if(ok){renderOK({dim:(LANG==='fr'?'Pack de lancement Parfums':L('باك الإطلاق للعطور','Pack de lancement Parfums'))},1,119,name);}
   else{var msg=encodeURIComponent(L('🎁 طلبية باك الإطلاق للعطور\\nالمجموع: 119 DH (توصيل مجاني)\\n','🎁 Commande Pack de lancement Parfums\\nTotal : 119 DH (livraison offerte)\\n')+choix+L('\\nالاسم: ','\\nNom : ')+name+L('\\nالهاتف: ','\\nTéléphone : ')+phone+L('\\nالمدينة: ','\\nVille : ')+city+L('\\nالعنوان: ','\\nAdresse : ')+addr);toast(t('added'));window.open('https://wa.me/'+WHATSAPP+'?text='+msg,'_blank');btn.disabled=false;btn.textContent=t('submit');}
 }
@@ -1452,7 +1480,7 @@ function checkDispo(){var p=window.__P;var b=document.getElementById('f_submit')
     var phone='0'+d;var row={phone:phone,lang:LANG,page:(location.hash||'#').slice(0,120),referrer:(document.referrer||'').slice(0,300),utm:utm(),device:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'Mobile':'Ordinateur'};
     var ok=false;try{if(SB){var r=await SB.from('site_visitors').insert(row);ok=!r.error;}}catch(e){}
     try{localStorage.setItem(K,JSON.stringify(ok?{phone:phone,at:Date.now(),sent:true}:{phone:phone,at:Date.now(),sent:false,row:row}));localStorage.setItem('ce_phone',phone);}catch(e){}
-    try{if(typeof trackEv==='function')trackEv('Lead',0);}catch(e){}
+    try{if(typeof trackEv==='function')trackEv('Lead',0);}catch(e){}try{STX.send('lead');}catch(e){}
     prefillPhone();close();}
   function open(){if(ov)return;ov=document.createElement('div');ov.className='wp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','COD Emballage');ov.innerHTML='<div class="wp"></div>';document.body.appendChild(ov);document.documentElement.style.overflow='hidden';
     if(hadLang)stepPhone();else stepLang();requestAnimationFrame(function(){requestAnimationFrame(function(){ov&&ov.classList.add('on');});});}
