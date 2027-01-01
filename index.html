@@ -902,7 +902,7 @@ function unitPrice(p,qty){return qty>=(p.threshold||100)?p.pGros:p.pDetail;}
 function ptitle(p){return L(p.title_ar||p.title,p.title);}
 function pdesc(p){return L(p.desc_ar||p.desc||'',p.desc||'');}
 function findP(id){for(var i=0;i<CATS.length;i++){var p=CATS[i].products.filter(function(x){return x.id===id;})[0];if(p)return p;}return null;}
-async function insertOrder(o){var __ok=await insertOrder0(o);if(__ok){try{STX.send('order',{value:o.total,product_id:o.product_id,label:o.product});}catch(e){}}return __ok;}
+async function insertOrder(o){var __ok=await insertOrder0(o);if(__ok){try{trackEv('Purchase',o.total,{num_items:o.qty,content_ids:[String(o.product_id||o.product)],content_name:o.product});}catch(e){}try{STX.send('order',{value:o.total,product_id:o.product_id,label:o.product});}catch(e){}}return __ok;}
 async function insertOrder0(o){if(!SB)return false;try{var r=await SB.from('orders').insert(o);if(!r.error)return true;if(o.product_id!=null){var o2=Object.assign({},o);delete o2.product_id;r=await SB.from('orders').insert(o2);if(!r.error)return true;}console.error(r.error);}catch(e){console.error(e);}return false;}
 var tid;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tid);tid=setTimeout(function(){t.classList.remove('on');},1800);}
 
@@ -914,7 +914,7 @@ var WD={id:'mxnqfi2bnj3xl',price:800,name:'PACK MACHINE THERMIQUE WDLINK WD8230 
   imgs:['img/wd/wd_main.webp','img/wd/wd_pack.webp','img/wd/wd_box.webp','img/wd/wd_roll.webp'],video:'media/wd_video.mp4',poster:'img/wd/wd_poster.webp'};
 var WDQ=1;
 /* Suivi des conversions : mets ici ton ID Pixel Meta / TikTok (laisser vide = désactivé) */
-var PIXELS={meta:'',tiktok:''};
+var PIXELS={meta:'27527118673627747',tiktok:''};
 (function(){try{if(PIXELS.meta&&!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',PIXELS.meta);fbq('track','PageView');}
   if(PIXELS.tiktok&&!window.ttq){!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]={};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(PIXELS.tiktok);ttq.page();}(window,document,'ttq');}}catch(e){}})();
 function trackEv(ev,val,extra){try{if(window.fbq)fbq('track',ev,Object.assign({value:val||0,currency:'MAD',content_ids:[WD.id],content_type:'product'},extra||{}));}catch(e){}
@@ -979,7 +979,7 @@ async function submitMachine(){var g=function(id){return (document.getElementByI
   err.textContent='';var btn=document.getElementById('wd_go');btn.disabled=true;btn.textContent=t('sending');
   var total=WD.price*WDQ;
   var ok=await insertOrder({product:WD.name,product_id:WD.id,qty:WDQ,unit_price:WD.price,total:total,client_name:name,phone:phone,city:city,address:addr||city,status:'new'});
-  if(ok){trackEv('Purchase',total,{num_items:WDQ});renderOK({dim:L('باك الماكينة الحرارية WDLINK','Pack machine thermique WDLINK')},WDQ,total,name);}
+  if(ok){renderOK({dim:L('باك الماكينة الحرارية WDLINK','Pack machine thermique WDLINK')},WDQ,total,name);}
   else{var msg=encodeURIComponent(L('طلبية: باك الماكينة الحرارية WDLINK','Commande : Pack machine thermique WDLINK')+' ×'+WDQ+' — '+total+' DH\n'+L('الاسم: ','Nom : ')+name+'\n'+L('الهاتف: ','Téléphone : ')+phone+'\n'+L('المدينة: ','Ville : ')+city+(addr?'\n'+L('العنوان: ','Adresse : ')+addr:''));window.open('https://wa.me/'+WHATSAPP+'?text='+msg,'_blank');btn.disabled=false;btn.innerHTML=L('أكّد الطلبية','Confirmer la commande')+' · <span id="wd_go_p" dir="ltr">'+total+' DH</span>';}
 }
 function route(){
@@ -1186,7 +1186,7 @@ async function submitBulle(){var v=BULLE_V[__BV];var q=parseInt(document.getElem
   var lv=bLiv(v,q);var total=q*v.price+lv.fee;var btn=document.getElementById('f_submit');btn.disabled=true;btn.textContent=t('sending');
   var label='Film bulle — '+v.w+' cm / '+v.l+' m';
   var ok=await insertOrder({product:label,product_id:v.erpId,qty:q,unit_price:v.price,total:total,client_name:name,phone:phone,city:city,address:addr,status:'new'});
-  if(ok){try{trackEv('Purchase',total,{num_items:q});}catch(e){}renderOK({dim:L('فيلم الفقاعات ','Film bulle ')+v.w+' cm × '+v.l+' m'},q,total,name);}
+  if(ok){renderOK({dim:L('فيلم الفقاعات ','Film bulle ')+v.w+' cm × '+v.l+' m'},q,total,name);}
   else{var msg=encodeURIComponent(L('🛒 طلبية جديدة\n🫧 ','🛒 Nouvelle commande\n🫧 ')+label+L('\nالعدد: ','\nQuantité : ')+q+L('\nالتوصيل: ','\nLivraison : ')+lv.n+' × '+lv.u+' DH'+L('\nالمجموع: ','\nTotal : ')+dh(total)+L('\nالاسم: ','\nNom : ')+name+L('\nالهاتف: ','\nTéléphone : ')+phone+L('\nالمدينة: ','\nVille : ')+city+L('\nالعنوان: ','\nAdresse : ')+addr);
     toast(L('نكمّلو عبر WhatsApp','On continue sur WhatsApp'));window.open('https://wa.me/'+WHATSAPP+'?text='+msg,'_blank');btn.disabled=false;btn.textContent=t('submit');}}
 function curUnitPrice(p){var v=p.variants[__SV];if(v.pGros!=null){var q=parseInt((document.getElementById('f_qty')||{}).value)||0;return q>=(p.threshold||1)?v.pGros:v.pDetail;}return v.price;}
