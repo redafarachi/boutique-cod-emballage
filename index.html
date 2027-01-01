@@ -656,6 +656,12 @@ html,body{overflow-x:clip}
 .bfaq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px}
 .bfaq summary{font-weight:800;cursor:pointer}.bfaq p{margin-top:8px;color:var(--muted);line-height:1.6}
 @media(max-width:560px){.bvc .w{font-size:15px}.bvc .p{font-size:14.5px}.btab{font-size:13px}.btab th,.btab td{padding:9px 7px}}
+
+/* Autocomplétion ville */
+.vdd{position:absolute;inset-inline:0;top:100%;margin-top:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);z-index:60;max-height:260px;overflow:auto}
+.vdd button{display:block;width:100%;text-align:start;padding:11px 14px;border:0;background:none;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
+.vdd button:last-child{border-bottom:0}.vdd button.on,.vdd button:hover{background:var(--panel2)}
+.vdd b{color:var(--gold-d)}
 </style>
 </head>
 <body>
@@ -701,6 +707,28 @@ var SB=null; try{ SB=(function(url,key){var H={apikey:key,'Content-Type':'applic
   };}
   return {from:from};})(SB_URL,SB_KEY); }catch(e){}
 
+
+/* ===== Villes (liste de l'ERP, site_catalog id='villes') ===== */
+var VILLES=[];try{VILLES=JSON.parse(localStorage.getItem('ce_villes')||'[]')||[];}catch(e){}
+(function(){try{if(SB)SB.from('site_catalog').select('data').eq('id','villes').maybeSingle().then(function(r){var L=r&&r.data&&r.data.data&&r.data.data.villes;if(L&&L.length){VILLES=L;try{localStorage.setItem('ce_villes',JSON.stringify(L));}catch(e){}}});}catch(e){}})();
+var VALIAS={'casa':'Casablanca','الدار البيضاء':'Casablanca','كازا':'Casablanca','الرباط':'Rabat','مراكش':'Marrakech','فاس':'Fes','مكناس':'Meknes','طنجة':'Tanger','أكادير':'Agadir','اكادير':'Agadir','وجدة':'Oujda','القنيطرة':'Kenitra','تطوان':'Tetouan','سلا':'Sale','المحمدية':'Mohammedia','الجديدة':'El Jadida','آسفي':'Safi','اسفي':'Safi','بني ملال':'Beni Mellal','خريبكة':'Khouribga','الناظور':'Nador','سطات':'Settat','برشيد':'Berrechid','تمارة':'Temara','العيون':'Laayoune','الصويرة':'Essaouira','ورزازات':'Ouarzazate','الحسيمة':'Al Hoceima','تازة':'Taza','خنيفرة':'Khenifra','العرائش':'Larache','قلعة السراغنة':'El Kelaa des Sraghna','الرشيدية':'Errachidia','تيزنيت':'Tiznit','تارودانت':'Taroudant','كلميم':'Guelmim','الداخلة':'Dakhla','إنزكان':'Inezgane','انزكان':'Inezgane','أيت ملول':'Ait Melloul','ايت ملول':'Ait Melloul','بوزنيقة':'Bouznika','الصخيرات':'Skhirat','سيدي قاسم':'Sidi Kacem','سيدي سليمان':'Sidi Slimane','وزان':'Ouezzane','شفشاون':'Chefchaouen','إفران':'Ifrane','افران':'Ifrane','أزرو':'Azrou','ازرو':'Azrou','الفقيه بن صالح':'Fquih Ben Salah','بن جرير':'Ben Guerir','اليوسفية':'Youssoufia','الخميسات':'Khemisset'};
+function vNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u064B-\u0652]/g,'').replace(/[إأآ]/g,'ا').replace(/[-_'’.]/g,' ').replace(/\s+/g,' ').trim();}
+function vMatch(q){q=vNorm(q);if(!q||!VILLES.length)return [];var al=[];Object.keys(VALIAS).forEach(function(k){var nk=vNorm(k);if(nk.indexOf(q)===0||(q.length>=3&&nk.indexOf(q)>=0))al.push(VALIAS[k]);});
+  var st=[],inn=[];VILLES.forEach(function(v){var n=vNorm(v);if(n.indexOf(q)===0)st.push(v);else if(q.length>=2&&n.indexOf(q)>=0)inn.push(v);});
+  var out=[],seen={};al.concat(st,inn).forEach(function(v){var k=vNorm(v);var real=VILLES.filter(function(x){return vNorm(x)===k;})[0]||v;if(!seen[vNorm(real)]){seen[vNorm(real)]=1;out.push(real);}});return out.slice(0,8);}
+function vClose(){var d=document.querySelector('.vdd');if(d)d.remove();}
+function vShow(inp){vClose();var L=vMatch(inp.value);if(!L.length)return;var box=inp.closest('.field')||inp.parentElement;if(getComputedStyle(box).position==='static')box.style.position='relative';
+  var d=document.createElement('div');d.className='vdd';d.setAttribute('role','listbox');var q=vNorm(inp.value);
+  d.innerHTML=L.map(function(v,i){return '<button type="button" role="option" data-v="'+esc(v)+'"'+(i===0?' class="on"':'')+'>'+esc(v)+'</button>';}).join('');
+  d.addEventListener('mousedown',function(e){e.preventDefault();});
+  d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;inp.value=b.getAttribute('data-v');vClose();inp.dispatchEvent(new Event('change',{bubbles:true}));var nx=document.getElementById('f_addr')||document.getElementById('wd_addr');if(nx)nx.focus();});
+  box.appendChild(d);}
+document.addEventListener('input',function(e){var t=e.target;if(t&&(t.id==='f_city'||t.id==='wd_city')){t.setAttribute('autocomplete','off');vShow(t);}},true);
+document.addEventListener('focusin',function(e){var t=e.target;if(t&&(t.id==='f_city'||t.id==='wd_city')){t.setAttribute('autocomplete','off');if(t.value)vShow(t);}},true);
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&(t.id==='f_city'||t.id==='wd_city'))setTimeout(vClose,150);},true);
+document.addEventListener('keydown',function(e){var t=e.target;if(!t||(t.id!=='f_city'&&t.id!=='wd_city'))return;var d=document.querySelector('.vdd');if(!d)return;var bs=[].slice.call(d.querySelectorAll('button'));var i=bs.findIndex(function(b){return b.classList.contains('on');});
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach(function(b,k){b.classList.toggle('on',k===i);});bs[i].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'&&i>=0){e.preventDefault();bs[i].click();}else if(e.key==='Escape')vClose();},true);
 /* ===== Statistiques anonymes du site (table site_events) ===== */
 var STX=(function(){var bot=!!navigator.webdriver||/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent||'');
   function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
@@ -855,10 +883,13 @@ var CATS=[
   { id:'pack', name:'الباقات الجاهزة', name_fr:'Packs prêts', sub:'باك الإطلاق · 119 درهم · توصيل مجاني', sub_fr:'Pack de lancement · 119 DH · livraison offerte', emoji:'🎁', kind:'pack', products:[{id:'pack_sahab',name:'باك الإطلاق'}] },
 ];
 var BULLE_V=[
-  {id:'bulle30',w:30,l:50,price:50,erpId:'mvo4if6iwm6zd',img:'img/bulle30c.webp',use_ar:'بيجو، كوسميتيك، عطور، إكسسوارات صغار',use_fr:'Bijoux, cosmétiques, parfums, petits accessoires'},
-  {id:'bulle60',w:60,l:50,price:100,erpId:'mvo4if6idxq2j',img:'img/bulle60c.webp',use_ar:'كيسان و أواني، قراعي، إلكترونيك، ديكور',use_fr:'Verres et vaisselle, bouteilles, électronique, déco'},
-  {id:'bulle120',w:120,l:100,price:200,erpId:'mvo4h1vifr0oz',img:'img/bulle120c.webp',use_ar:'أثاث، تحويل الدار، لوحات، بزاف ديال الكولية',use_fr:'Meubles, déménagement, tableaux, gros volumes de colis'}];
+  {id:'bulle30',w:30,l:50,price:50,per:4,erpId:'mvo4if6iwm6zd',img:'img/bulle30c.webp',use_ar:'بيجو، كوسميتيك، عطور، إكسسوارات صغار',use_fr:'Bijoux, cosmétiques, parfums, petits accessoires'},
+  {id:'bulle60',w:60,l:50,price:100,per:2,erpId:'mvo4if6idxq2j',img:'img/bulle60c.webp',use_ar:'كيسان و أواني، قراعي، إلكترونيك، ديكور',use_fr:'Verres et vaisselle, bouteilles, électronique, déco'},
+  {id:'bulle120',w:120,l:100,price:200,per:1,erpId:'mvo4h1vifr0oz',img:'img/bulle120c.webp',use_ar:'أثاث، تحويل الدار، لوحات، بزاف ديال الكولية',use_fr:'Meubles, déménagement, tableaux, gros volumes de colis'}];
 function bArea(v){return v.w/100*v.l;}
+var LIV_CASA=20,LIV_HORS=35;
+function isCasa(c){var n=String(c||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();return /casa|الدار البيضاء|البيضاء|كازا/.test(n);}
+function bLiv(v,q){var cl=(document.getElementById('f_city')||{}).value||'';var n=Math.max(1,Math.ceil((q||0)/v.per));var known=!!cl.trim();var u=isCasa(cl)?LIV_CASA:LIV_HORS;return {n:q>0?n:0,u:u,fee:q>0?n*u:0,known:known,casa:isCasa(cl)};}
 function bM2(v){return Math.round(v.price/bArea(v)*100)/100;}
 function bDh2(n){return String(n).replace('.',',')+' '+L('درهم','DH');}
 var ICO={"shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>", "gem": "<path d=\"M6 3h12l4 6-10 13L2 9Z\"/><path d=\"M11 3 8 9l4 13 4-13-3-6\"/><path d=\"M2 9h20\"/>", "coins": "<circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/><path d=\"M7 6h1v4\"/><path d=\"m16.71 13.88.7.71-2.82 2.82\"/>", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>", "cash": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>", "box": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/><path d=\"m7.5 4.27 9 5.15\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "insta": "<rect width=\"20\" height=\"20\" x=\"2\" y=\"2\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\" fill=\"currentColor\"/>", "fb": "<path d=\"M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z\"/>", "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "cart": "<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>", "form": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M9 12h6M9 16h4\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>", "arrow": "<path d=\"m15 18-6-6 6-6\"/>"};
@@ -1109,7 +1140,7 @@ function renderBulle(p){__BV=p.vi||0;var v=BULLE_V[__BV];var fr=(LANG==='fr');
     [L('💧 كيحمي من الرطوبة','💧 Protège de l’humidité'),L('بلاستيك ما كيدخلوش الما و الغبرة.','Film plastique étanche à l’eau et à la poussière.')],
     [L('✂️ ساهل فالقطيع','✂️ Facile à couper'),L('قطع غير القد لي خاصك بالمقص، و لوح الباقي للكولي الجاي.','Coupez juste la longueur utile aux ciseaux, gardez le reste pour les prochains colis.')]];
   var guide=BULLE_V.map(function(x,i){return '<tr'+(i===__BV?' style="background:var(--panel2)"':'')+'><td><bdi dir="ltr">'+x.w+' cm × '+x.l+' m</bdi></td><td><bdi dir="ltr">'+bArea(x)+' m²</bdi></td><td><b>'+dh(x.price)+'</b></td><td>'+bDh2(bM2(x))+'</td><td style="text-align:start">'+(fr?x.use_fr:L(x.use_ar,x.use_fr))+'</td></tr>';}).join('');
-  var faq=[[L('واش التوصيل لكل المدن؟','Livrez-vous dans toutes les villes ?'),L('إيه، كنوصلو لكل المغرب و كتخلص غير ملي توصلك السلعة.','Oui, nous livrons partout au Maroc et vous payez à la livraison.')],
+  var faq=[[L('واش التوصيل لكل المدن؟','Livrez-vous dans toutes les villes ?'),L('إيه، كنوصلو لكل المغرب و كتخلص غير ملي توصلك السلعة. التوصيل 20 درهم فالدار البيضاء و 35 درهم فالمدن الأخرى لكل كولي. الكولي فيه حتى 4 رولوات ديال 30 سم، ولا 2 ديال 60 سم، ولا رولو واحد ديال 120 سم.','Oui, nous livrons partout au Maroc et vous payez à la livraison. Livraison : 20 DH à Casablanca et 35 DH ailleurs, par colis. Un colis contient jusqu’à 4 rouleaux de 30 cm, 2 rouleaux de 60 cm ou 1 rouleau de 120 cm.')],
     [L('شنو المقاس لي نختار؟','Quel format choisir ?'),L('العرض ديال الرولو خاصو يكون قد المنتوج ولا كبر شوية باش يدور عليه مزيان. 30 سنتيم للمنتوجات الصغار، 60 للمتوسطين، و 120 للكبار ولا إلا كتصيفط بزاف.','Choisissez une largeur au moins égale à celle de votre produit pour bien l’envelopper : 30 cm pour les petits articles, 60 cm pour les moyens, 120 cm pour les gros objets ou les gros volumes.')],
     [L('واش كاين ثمن الجملة؟','Avez-vous des prix de gros ?'),L('إيه، إلا بغيتي بزاف ديال الرولوات تواصل معانا فالواتساب نعطيوك أحسن ثمن.','Oui, pour plusieurs rouleaux contactez-nous sur WhatsApp pour un prix de gros.')],
     [L('واش كتبيعو بالمتر؟','Vendez-vous au mètre ?'),L('تواصل معانا فالواتساب و نشوفو معاك القد لي خاصك.','Contactez-nous sur WhatsApp et on voit ensemble la quantité qu’il vous faut.')]];
@@ -1121,11 +1152,12 @@ function renderBulle(p){__BV=p.vi||0;var v=BULLE_V[__BV];var fr=(LANG==='fr');
     +'<div class="prices"><div class="ptier"><div class="lab">'+L('ثمن الرولو','Prix du rouleau')+'</div><div class="val" id="b_price">'+dh(v.price)+'</div></div><div class="ptier"><div class="lab">'+L('ثمن المتر المربع','Prix au m²')+'</div><div class="val" id="b_m2">'+bDh2(bM2(v))+'</div></div></div>'
     +'<div class="form"><h3>'+t('form_t')+'</h3><div class="fh">'+L('عمر المعلومات ديالك و حنا نتاصلو بيك باش نأكدو الطلبية.','Remplissez vos informations, nous vous appelons pour confirmer.')+'</div>'
     +'<div class="field"><label>'+L('عدد الرولوات','Nombre de rouleaux')+'</label><div class="qtybox"><button type="button" onclick="qb(-1)">−</button><input id="f_qty" type="number" min="1" step="1" value="1" oninput="billB()"><button type="button" onclick="qb(1)">＋</button></div></div>'
-    +'<div class="livebill"><span class="u" id="f_unit"></span><span class="t" id="f_total"></span></div>'
     +'<div class="field"><label>'+t('name')+'</label><input id="f_name" placeholder="'+t('ph_name')+'"></div>'
     +'<div class="field"><label>'+t('phone')+'</label><input id="f_phone" type="tel" placeholder="'+t('ph_phone')+'" inputmode="tel"></div>'
-    +'<div class="field"><label>'+t('city')+'</label><input id="f_city" placeholder="'+t('ph_city')+'"></div>'
+    +'<div class="field"><label>'+t('city')+'</label><input id="f_city" placeholder="'+t('ph_city')+'" oninput="billB()" onchange="billB()"></div>'
     +'<div class="field"><label>'+t('addr')+'</label><textarea id="f_addr" placeholder="'+t('ph_addr')+'"></textarea></div>'
+    +'<div class="fh" id="f_liv" style="margin:4px 0 8px;line-height:1.55"></div>'
+    +'<div class="livebill"><span class="u" id="f_unit"></span><span class="t" id="f_total"></span></div>'
     +'<button class="submit" id="f_submit" onclick="submitBulle()">'+t('submit')+'</button>'
     +'<span class="altwa">'+t('alt')+'<a href="#" id="f_wa" target="_blank" rel="noopener">WhatsApp</a></span></div></div></div>'
     +'<div class="bsec"><h2>'+L('علاش فيلم الفقاعات ديالنا؟','Pourquoi notre film bulle ?')+'</h2><div class="bfeat">'+feats.map(function(f){return '<div><b>'+f[0]+'</b><span>'+f[1]+'</span></div>';}).join('')+'</div></div>'
@@ -1141,18 +1173,19 @@ function pickB(i){__BV=i;var v=BULLE_V[i];var im=document.getElementById('b_img'
   [].forEach.call(document.querySelectorAll('#b_guide tr'),function(r,k){r.style.background=k===i?'var(--panel2)':'';});
   try{history.replaceState(null,'','#p/'+v.id);}catch(e){}billB();}
 function qb(d){var e=document.getElementById('f_qty');e.value=Math.max(1,(parseInt(e.value)||1)+d);billB();}
-function billB(){var v=BULLE_V[__BV];var q=Math.max(0,parseInt((document.getElementById('f_qty')||{}).value)||0);var total=q*v.price;
-  document.getElementById('f_unit').innerHTML=q+' '+L('رولو','rouleau(x)')+' · <bdi dir="ltr">'+v.w+' cm × '+v.l+' m</bdi> · <bdi dir="ltr">'+dh(v.price)+'</bdi>';document.getElementById('f_total').textContent=dh(total);
-  var msg=encodeURIComponent(L('السلام، بغيت نطلب:\n🫧 فيلم الفقاعات ','Bonjour, je souhaite commander :\n🫧 Film bulle ')+v.w+' cm × '+v.l+' m'+L('\nالعدد: ','\nQuantité : ')+q+L(' رولو\nالمجموع: ',' rouleau(x)\nTotal : ')+dh(total));
+function billB(){var v=BULLE_V[__BV];var q=Math.max(0,parseInt((document.getElementById('f_qty')||{}).value)||0);var sub=q*v.price;var lv=bLiv(v,q);var total=sub+lv.fee;
+  var fl=document.getElementById('f_liv');if(fl)fl.innerHTML='🚚 '+L('التوصيل','Livraison')+' : <b>'+lv.n+' '+L('كولي','colis')+' × '+lv.u+' '+L('درهم','DH')+' = '+lv.fee+' '+L('درهم','DH')+'</b>'+(lv.known?(' · '+(lv.casa?L('داخل الدار البيضاء','Casablanca'):L('خارج الدار البيضاء','hors Casablanca'))):(' · '+L('20 درهم فالدار البيضاء، 35 درهم فالمدن الأخرى','20 DH à Casablanca, 35 DH ailleurs')))+'<br><span style="font-size:12.5px">'+L('كولي واحد فيه حتى ','Un colis contient jusqu’à ')+v.per+' '+L('رولو ديال','rouleau(x) de')+' <bdi dir="ltr">'+v.w+' cm</bdi></span>';
+  document.getElementById('f_unit').innerHTML=q+' × <bdi dir="ltr">'+dh(v.price)+'</bdi> = <bdi dir="ltr">'+dh(sub)+'</bdi><br>+ '+L('التوصيل','livraison')+' <bdi dir="ltr">'+dh(lv.fee)+'</bdi>';document.getElementById('f_total').innerHTML='<bdi dir="ltr" style="white-space:nowrap">'+dh(total)+'</bdi>';
+  var msg=encodeURIComponent(L('السلام، بغيت نطلب:\n🫧 فيلم الفقاعات ','Bonjour, je souhaite commander :\n🫧 Film bulle ')+v.w+' cm × '+v.l+' m'+L('\nالعدد: ','\nQuantité : ')+q+L(' رولو\nالتوصيل: ',' rouleau(x)\nLivraison : ')+lv.n+' × '+lv.u+' DH'+L('\nالمجموع: ','\nTotal : ')+dh(total));
   var wa=document.getElementById('f_wa');if(wa)wa.href='https://wa.me/'+WHATSAPP+'?text='+msg;}
 async function submitBulle(){var v=BULLE_V[__BV];var q=parseInt(document.getElementById('f_qty').value)||0;
   var name=document.getElementById('f_name').value.trim(),phone=document.getElementById('f_phone').value.trim(),city=document.getElementById('f_city').value.trim(),addr=document.getElementById('f_addr').value.trim();
   if(!name||!phone||!city||!addr){toast(t('err_fields'));return;}if(q<1){toast(t('err_qty'));return;}
-  var total=q*v.price;var btn=document.getElementById('f_submit');btn.disabled=true;btn.textContent=t('sending');
+  var lv=bLiv(v,q);var total=q*v.price+lv.fee;var btn=document.getElementById('f_submit');btn.disabled=true;btn.textContent=t('sending');
   var label='Film bulle — '+v.w+' cm / '+v.l+' m';
   var ok=await insertOrder({product:label,product_id:v.erpId,qty:q,unit_price:v.price,total:total,client_name:name,phone:phone,city:city,address:addr,status:'new'});
   if(ok){try{trackEv('Purchase',total,{num_items:q});}catch(e){}renderOK({dim:L('فيلم الفقاعات ','Film bulle ')+v.w+' cm × '+v.l+' m'},q,total,name);}
-  else{var msg=encodeURIComponent(L('🛒 طلبية جديدة\n🫧 ','🛒 Nouvelle commande\n🫧 ')+label+L('\nالعدد: ','\nQuantité : ')+q+L('\nالمجموع: ','\nTotal : ')+dh(total)+L('\nالاسم: ','\nNom : ')+name+L('\nالهاتف: ','\nTéléphone : ')+phone+L('\nالمدينة: ','\nVille : ')+city+L('\nالعنوان: ','\nAdresse : ')+addr);
+  else{var msg=encodeURIComponent(L('🛒 طلبية جديدة\n🫧 ','🛒 Nouvelle commande\n🫧 ')+label+L('\nالعدد: ','\nQuantité : ')+q+L('\nالتوصيل: ','\nLivraison : ')+lv.n+' × '+lv.u+' DH'+L('\nالمجموع: ','\nTotal : ')+dh(total)+L('\nالاسم: ','\nNom : ')+name+L('\nالهاتف: ','\nTéléphone : ')+phone+L('\nالمدينة: ','\nVille : ')+city+L('\nالعنوان: ','\nAdresse : ')+addr);
     toast(L('نكمّلو عبر WhatsApp','On continue sur WhatsApp'));window.open('https://wa.me/'+WHATSAPP+'?text='+msg,'_blank');btn.disabled=false;btn.textContent=t('submit');}}
 function curUnitPrice(p){var v=p.variants[__SV];if(v.pGros!=null){var q=parseInt((document.getElementById('f_qty')||{}).value)||0;return q>=(p.threshold||1)?v.pGros:v.pDetail;}return v.price;}
 function pickV(i){__SV=i;var p=window.__P;try{if(V3.recolor)V3.recolor(v3Color());}catch(e){}
